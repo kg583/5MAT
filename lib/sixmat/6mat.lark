@@ -36,12 +36,14 @@ string: DQ (EXPR | STRING)* DQ
 
 COMMENT: /;[^\r\n]*/
 
+INDENT = (NEWLINE WS*)+
+
 arg: POS | NEG | REMAIN | READ | READS | PEEK | PEEKS | NIL | PARAM | EXPR | char | string
 
 
 start: lines?
 
-lines: statement ((NEWLINE+ | "\\") statement)* NEWLINE*
+lines: statement ((INDENT | "\\") statement)* INDENT*
 statement: (instruction | clause | generator | group | block | RAW | COMMENT) COMMENT?
 instruction: INSTR (arg ("," arg)*)? (group | block)?
 clause: arg ("," arg)* (group | block)

@@ -5,6 +5,7 @@ from collections import defaultdict
 from lark import Lark, Token, Tree
 from lark.visitors import Discard, Interpreter, Transformer, Transformer_InPlace, Visitor
 from pathlib import Path
+from warnings import warn
 
 from lib.fivemat.util import *
 
@@ -25,7 +26,7 @@ class Preprocessor(Transformer_InPlace):
 
     @staticmethod
     def POS(tok):
-        return tok.update(value=int(tok.value))
+        return tok.update(value=int(tok.value), pattern=re.compile(r"[%+][A-Z]"))
 
     @staticmethod
     def NEG(tok):
@@ -61,7 +62,7 @@ class Preprocessor(Transformer_InPlace):
 
     @staticmethod
     def NIL(tok):
-        return tok.update(value=None)
+        return tok.update(value=None, pattern=re.compile(r"[%+-][A-Z]|'[A-Z]"))
 
     @staticmethod
     def EXPR(tok):
@@ -70,6 +71,10 @@ class Preprocessor(Transformer_InPlace):
     @staticmethod
     def RAW(tok):
         return tok.update(value=tok.removeprefix("`").removesuffix("`"))
+
+    @staticmethod
+    def string(tree):
+        return "".join(tree.children)
 
     def COMMENT(self, tok):
         if self.preserve_comments:
@@ -181,7 +186,6 @@ class Generator(Transformer_InPlace):
         return self.generated([else_group.children[0]])
 
 
-
 class Assembler(Visitor):
     def __init__(self, instructions: Instructions = None, flags: dict[str, bool] = None):
         self.instructions = instructions
@@ -284,7 +288,7 @@ class Assembler(Visitor):
 
 
 def load_grammar(filename: str | Path) -> Instructions:
-    instructions = defaultdict(dict)
+    instructions = defaultdict(dict[tuple[str, ...], str])
 
     with open(filename) as file:
         for line in file:
