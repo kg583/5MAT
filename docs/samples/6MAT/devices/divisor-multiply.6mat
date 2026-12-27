@@ -1,0 +1,16 @@
+; Multiply a number by a constant dividing its base in one lifetime
+
+PRFF
+LOOP {
+    CASEV! {
+        .for @c 0 @Base [
+            '@c' {
+                BACK 2
+                .def @Rat @|Base // Div|@
+                IFGT! '@Rat', ?V { PRINC '@|c * Div|@' }
+                IFLE! '@Rat', $V { PRINC '@|c * Div + 1|@' }
+                SKIP
+            }
+        ]
+    }
+}

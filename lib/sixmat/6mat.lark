@@ -24,13 +24,15 @@ PEEKP: "?" NAME
 NIL: "NIL"
 
 EXPR: /@\|.+?\|@/
-RAW: /`(\\.|[^`])+`/
+RAW: /`(\\.|[^\r\n`])+`/
 
 CHAR: /(\\x..|\\.|.)/
-char: "'" (EXPR | CHAR) "'"
+SQ: "'"
+char: SQ (EXPR | CHAR) SQ
 
-STRING: /\\.|[^"]/
-string: "\"" (EXPR | STRING)* "\""
+STRING: /\\.|[^\r\n"]/
+DQ: "\""
+string: DQ (EXPR | STRING)* DQ
 
 COMMENT: /;[^\r\n]*/
 
@@ -44,10 +46,15 @@ statement: (instruction | clause | generator | group | block | RAW | COMMENT) CO
 instruction: INSTR (arg ("," arg)*)? (group | block)?
 clause: arg ("," arg)* (group | block)
 
-define: ".define" NAME (group | block)
-for: ".for" PARAM arg arg arg? group
-if: ".if" EXPR group (".elif" EXPR group)* (".else" group)?
-generator: define | for | if
+def_gen: ".def" (def_code | def_param)
+def_code: NAME (group | block)
+def_param: PARAM (POS | NEG | NIL | PARAM | EXPR | char | string)
+
+for_gen: ".for" PARAM arg arg arg? group
+if_gen: ".if" EXPR group (".elif" EXPR group)*
+if_else_gen: ".if" EXPR group (".elif" EXPR group)* ".else" group
+
+generator: def_gen | for_gen | if_gen | if_else_gen
 
 group: "[" lines? "]"
 block: "{" lines? "}"

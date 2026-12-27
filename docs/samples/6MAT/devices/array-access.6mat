@@ -21,96 +21,17 @@ DO {
     ; Check LSB
     GOTO 1
     CASEV! {
-        '0' {
-            COPYF!
-            PRFF
-            LOOP 1 {
-                BRFF
-                BACK
-                COPYC! ';'
+        .for @i 0 @Base [
+            '@i' {
+                COPYF!
+                PRFF
+                LOOP @|i + 1|@ {
+                    BRFF
+                    BACK
+                    COPYC! ';'
+                }
             }
-        }
-        '1' {
-            COPYF!
-            PRFF
-            LOOP 2 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '2' {
-            COPYF!
-            PRFF
-            LOOP 3 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '3' {
-            COPYF!
-            PRFF
-            LOOP 4 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '4' {
-            COPYF!
-            PRFF
-            LOOP 5 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '5' {
-            COPYF!
-            PRFF
-            LOOP 6 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '6' {
-            COPYF!
-            PRFF
-            LOOP 7 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '7' {
-            COPYF!
-            PRFF
-            LOOP 8 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '8' {
-            COPYF!
-            PRFF
-            LOOP 9 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
-        '9' {
-            COPYF!
-            PRFF
-            LOOP 10 {
-                BRFF
-                BACK
-                COPYC! ';'
-            }
-        }
+        ]
         '\f' {
             ; We found the element
             PRINC '\a'

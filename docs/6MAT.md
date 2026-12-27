@@ -4,7 +4,7 @@
 
 6MAT programs are composed of **instructions** which consume zero or more **arguments** (duh), separated by newlines or `\`. Instructions operate on the **tape**, a sequence of **characters** which serves as the program's memory. The **tape pointer** indicates where on the tape the next character will be read.
 
-On a single **lifetime** of execution, the tape is processed by the program, **printing** characters that become the new contents of the tape on the next cycle. Those characters on the tape which appear after the last **form feed** character (`\f`) are **output** to STDOUT once the current lifetime is completed; if none exist, the entire tape is output
+On a single **lifetime** of execution, the tape is processed by the program, **printing** characters that become the new contents of the tape for the next lifetime. Those characters on the tape which appear after the last **form feed** character (`\f`) are **output** to STDOUT once the current lifetime is completed; if none exist, the entire tape is output
 
 This loop continues indefinitely, terminating only by a **crash**. This execution model, along with FORMAT's surprising control flow capabilities, enable 5MAT and 6MAT to be Turing-complete (see `bct.5mat` and `bct.6mat`).
 
@@ -17,7 +17,7 @@ This loop continues indefinitely, terminating only by a **crash**. This executio
 - `FOO`: An instruction
 - `; Blah`: A comment (which consumes the rest of the line)
 
-Escape sequences `\a`, `\b`, `\t`, `\n`, `\v`, `\f`, `\r`, `\"` (inside strings), and `\xXX`. are recognized. `↡`, the Unicode symbol for a form feed, is also recognized as a replacement for `\f`.
+Escape sequences `\a`, `\b`, `\t`, `\n`, `\v`, `\f`, `\r`, `\"` (inside strings), and `\xXX`. are recognized. `↡`, the Unicode symbol for a form feed, is also recognized as a replacement for `\f`. Tokens are case-insensitive.
 
 ### Instruction Types
 
@@ -50,7 +50,7 @@ Instruction arguments are denoted in this document and the instruction grammar u
 
 Default values for arguments are denoted like `_I = default`. Passing `NIL` as an argument is equivalent to passing the default value. If an instruction has adjacent defaulted arguments of the same type, they are bound from left to right; e.g. if `FOO %N = 1, %M = 2` is called with `FOO 3`, then `3` is bound to `%N`.
 
-Multiple `!n` arguments are never permitted in a single instruction call. If an instruction accepts `!n` and `"X` in a call, `n` must be the length of the string literal. Passing `!n` when fewer than `n` characters remain on the tape will result in a crash.
+Multiple `!n` arguments are never permitted in a single instruction call. If an instruction accepts `!n` and `"X` in a call, `n` must be the length of the string literal; alternatively, such instructions will accept `$_` and `?_` as placeholders for the appropriate `$n` or `?n` argument, respectively. Passing `!n` when fewer than `n` characters remain on the tape will result in a crash.
 
 ## Control Flow
 
@@ -180,7 +180,7 @@ CASER! [{
 ```
 
 #### `CASES! { ... }`
-Conditionally execute blocks based on the value of `?n`, where `n` characters are read to test against a string of length `n`. If a test would read past the end of the tape, crash.
+Conditionally execute blocks based on the value of `?_`. If a test would read past the end of the tape, crash.
 ```
 CASES! {
     "FOO" { ... }
@@ -190,7 +190,7 @@ CASES! {
     "QUX" { ... }
 }
 ```
-All clauses which match `?n` are executed. For example, if `?3 = "FOO"`, the following prints `ABC`.
+All clauses which match `?_` are executed. For example, if `?3 = "FOO"`, the following prints `ABC`.
 ```
 CASES! {
     "F"   { PRINC 'A' }

@@ -1,8 +1,8 @@
-DEFINE MyRoutine! {
+.def MyRoutine! [
     LOOP 5 {
         PRINA "Hi mom"
     }
-}
+]
 
 INIT {
     PRINA "Beginning tests"
@@ -25,12 +25,12 @@ DO {
     }
 
     {
-        PRINA "This ↓ "
+        ; This ↓
         {
             PRINC $V \ BACK
         }
 
-        PRINA "Is this ↓ "
+        ; Is this ↓
         [
             PRINC ?V
         ]
@@ -59,6 +59,11 @@ DO {
 
     CASER! [
         0 [ TABR ]
+        .for @j 1 @END [
+            @j [
+                PRINR @j
+            ]
+        ]
         DEFAULT { TABA }
     ]
 
@@ -67,7 +72,9 @@ DO {
         '\xA4' { PRZRN $V }
     }
 
-    MyRoutine!
+    .if @|a > b|@ [
+        MyRoutine!      ; Conditionally called for some reason
+    ]
 
     PRINA "Behold, the most awful string in the world: `$R` \"$1\" '$V' %N% +M+ \n\tWoohoo!"
 }
